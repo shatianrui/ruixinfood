@@ -1,1 +1,23 @@
-{"name":"ruixinfood-local","version":"1.0.0","private":true,"description":"Local redesign of ruixinfood.top","scripts":{"dev":"node server.cjs","start":"node server.cjs","check":"node --check dist/app.js && node --check dist/products.js && node --check server.cjs"}}
+{
+  "name": "ruixinfood-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local redesign and 3D WebGL brand film for ruixinfood.top",
+  "scripts": {
+    "dev": "node server.cjs",
+    "start": "node server.cjs",
+    "check": "node --check dist/app.js && node --check dist/products.js && node --check server.cjs",
+    "build:film": "node scripts/build-film.mjs",
+    "build:vo": "node scripts/generate-voiceover.mjs",
+    "verify:film": "node scripts/verify-film.mjs"
+  },
+  "devDependencies": {
+    "@andresaya/edge-tts": "^1.9.1",
+    "@fontsource/noto-sans-sc": "^5.2.5",
+    "esbuild": "^0.25.0",
+    "ffmpeg-static": "^5.3.0",
+    "node-edge-tts": "^1.2.12",
+    "playwright": "^1.50.1",
+    "three": "^0.174.0"
+  }
+}

@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="睿鑫食品 60 秒 3D 品牌宣传片（中英双语配音）。" />
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <title>睿鑫食品 · 3D 品牌影片 | Ruixin Food Brand Film</title>
+  <style>
+    :root {
+      --paper: #f8f7f3;
+      --peach: #f0e9de;
+      --ink: #292d26;
+      --muted: #72736a;
+      --line: #deded5;
+      --orange: #bd4c2b;
+      --orange-hover: #9d3b20;
+      --dark: #292f28;
+      --champagne: #d9ac8a;
+      --sand: #e5ceac;
+      --sans: "Inter", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+      --serif: "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+      --mono: ui-monospace, "SF Mono", Consolas, Menlo, monospace;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body {
+      margin: 0;
+      background: var(--peach);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 22px 16px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .head-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge-3d {
+      background: var(--orange);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      padding: 3px 8px;
+      border-radius: 3px;
+    }
+    .head h1 {
+      margin: 0;
+      font-size: clamp(18px, 2.2vw, 24px);
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+    .head-links {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      font-size: 13px;
+    }
+    .head-links a {
+      color: var(--orange);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .head-links a:hover { text-decoration: underline; }
+
+    .player {
+      background: var(--dark);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px -32px rgba(41, 45, 38, 0.55);
+    }
+    .viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--paper);
+      overflow: hidden;
+      user-select: none;
+    }
+    #gl-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .stage {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      transform-origin: 0 0;
+      pointer-events: none;
+    }
+    .progress-top {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 4px;
+      width: 0%;
+      background: var(--orange);
+      z-index: 6;
+    }
+
+    .hud-top {
+      position: absolute;
+      left: 84px;
+      right: 84px;
+      top: 52px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 4;
+    }
+    .hud-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--ink);
+      transition: color 0.4s;
+    }
+    .hud-brand svg {
+      width: 30px;
+      height: 30px;
+      color: var(--orange);
+    }
+    .hud-chapter {
+      font-family: var(--mono);
+      font-size: 16px;
+      letter-spacing: 0.16em;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(248, 247, 243, 0.78);
+      border: 1px solid rgba(41, 45, 38, 0.12);
+      color: var(--ink);
+      backdrop-filter: blur(8px);
+      transition: background 0.4s, color 0.4s, border-color 0.4s;
+    }
+    .stage.dark .hud-brand { color: #f2f0e8; }
+    .stage.dark .hud-chapter {
+      background: rgba(41, 47, 40, 0.78);
+      border-color: rgba(217, 172, 138, 0.35);
+      color: #e5ceac;
+    }
+
+    /* Editorial Copy Panels */
+    #hud-content {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+    }
+    .panel {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      opacity: 0;
+      transform: translate3d(0, 26px, 0);
+      will-change: opacity, transform;
+    }
+    .panel.center-bottom {
+      left: 50%;
+      bottom: 92px;
+      transform: translate3d(-50%, 26px, 0);
+      width: 1040px;
+      align-items: center;
+      text-align: center;
+      background: rgba(248, 247, 243, 0.78);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(222, 222, 213, 0.85);
+      border-radius: 10px;
+      padding: 22px 38px;
+    }
+    .panel.left {
+      left: 84px;
+      top: 138px;
+      width: 720px;
+    }
+    .panel.contact {
+      left: 84px;
+      top: 136px;
+      width: 820px;
+    }
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      color: var(--orange);
+      text-transform: uppercase;
+    }
+    .stage.dark .eyebrow { color: var(--champagne); }
+
+    .title {
+      margin: 0;
+      font-size: 72px;
+      line-height: 1.16;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      white-space: pre-line;
+    }
+    .panel.center-bottom .title {
+      font-size: 92px;
+      letter-spacing: 0.08em;
+    }
+    .stage.dark .title { color: #f2f0e8; }
+
+    .subtitle {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.65;
+      color: var(--muted);
+      max-width: 640px;
+    }
+    .panel.center-bottom .subtitle { max-width: 900px; }
+    .stage.dark .subtitle { color: #cfd3c7; }
+
+    .badges {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .badge-item {
+      padding: 12px 22px;
+      background: rgba(255, 254, 250, 0.88);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-size: 21px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    /* S3 Ingredient List */
+    .ing-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 10px;
+    }
+    .ing-card {
+      padding: 14px 20px;
+      border-radius: 6px;
+      background: rgba(255, 254, 250, 0.82);
+      border: 1px solid var(--line);
+      transition: border-color 0.25s, background 0.25s, transform 0.25s;
+    }
+    .ing-card.active {
+      background: #fffefa;
+      border-color: var(--orange);
+      box-shadow: 0 10px 26px -14px rgba(189, 76, 43, 0.45);
+      transform: translateY(-3px);
+    }
+    .ing-card small {
+      display: block;
+      font-size: 14px;
+      color: var(--orange);
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+    .ing-card strong {
+      display: block;
+      font-size: 25px;
+      color: var(--ink);
+    }
+    .ing-card span {
+      display: block;
+      font-family: var(--mono);
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* S4 Application Cards */
+    .app-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 8px;
+    }
+    .app-card {
+      padding: 20px 22px;
+      border-radius: 6px;
+      background: rgba(65, 69, 56, 0.62);
+      border: 1px solid rgba(229, 206, 172, 0.24);
+      backdrop-filter: blur(8px);
+    }
+    .app-card small {
+      font-family: var(--mono);
+      font-size: 15px;
+      color: var(--champagne);
+    }
+    .app-card strong {
+      display: block;
+      font-size: 26px;
+      color: #f4f1e8;
+      margin: 4px 0;
+    }
+    .app-card p {
+      margin: 0;
+      font-size: 19px;
+      color: #c5cabd;
+    }
+
+    /* S5 Service Pillars */
+    .pillar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 6px;
+    }
+    .pillar-row {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 20px;
+      background: rgba(65, 69, 56, 0.56);
+      border: 1px solid rgba(229, 206, 172, 0.22);
+      border-radius: 6px;
+    }
+    .pillar-row span {
+      font-family: var(--mono);
+      font-size: 20px;
+      color: var(--champagne);
+      padding-top: 2px;
+    }
+    .pillar-row strong {
+      display: block;
+      font-size: 25px;
+      color: #f4f1e8;
+    }
+    .pillar-row p {
+      margin: 4px 0 0;
+      font-size: 19px;
+      color: #c5cabd;
+    }
+
+    /* S6 Network Facts & Map Labels */
+    .fact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 10px;
+    }
+    .fact-row {
+      display: flex;
+      gap: 24px;
+      align-items: baseline;
+      padding: 16px 0;
+      border-top: 1px solid var(--line);
+    }
+    .fact-row strong {
+      min-width: 170px;
+      font-size: 27px;
+      color: var(--orange);
+    }
+    .fact-row span {
+      font-size: 23px;
+      color: var(--ink);
+    }
+
+    #map-labels {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .map-tag {
+      position: absolute;
+      transform: translate(0, -50%);
+      padding: 5px 12px;
+      border-radius: 4px;
+      font-size: 18px;
+      font-weight: 600;
+      background: rgba(248, 247, 243, 0.92);
+      border: 1px solid rgba(41, 45, 38, 0.18);
+      color: var(--ink);
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(41, 45, 38, 0.12);
+    }
+    .map-tag.rugao {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #fff;
+      font-size: 22px;
+      padding: 7px 16px;
+      z-index: 2;
+    }
+
+    /* S7 Contact Grid */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 10px;
+      padding: 26px 28px;
+      background: rgba(255, 254, 250, 0.9);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .contact-cell small {
+      display: block;
+      font-family: var(--mono);
+      font-size: 14px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+    .contact-cell strong {
+      font-size: 25px;
+      color: var(--ink);
+      line-height: 1.4;
+    }
+    .contact-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      align-self: flex-start;
+      padding: 18px 34px;
+      border-radius: 4px;
+      background: var(--orange);
+      color: #fff;
+      font-size: 24px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    /* Synchronized Cinema Caption Bar */
+    .vo-caption {
+      position: absolute;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: 1260px;
+      padding: 9px 22px;
+      border-radius: 20px;
+      background: rgba(41, 45, 38, 0.86);
+      border: 1px solid rgba(217, 172, 138, 0.28);
+      color: #f8f7f3;
+      font-size: 19px;
+      font-weight: 500;
+      line-height: 1.4;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 30px -12px rgba(20, 22, 18, 0.45);
+      z-index: 5;
+      transition: opacity 0.22s ease, background 0.3s ease;
+    }
+    .stage.dark .vo-caption {
+      background: rgba(248, 247, 243, 0.14);
+      border-color: rgba(217, 172, 138, 0.4);
+      color: #f8f7f3;
+    }
+    .vo-wave {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 16px;
+      flex: none;
+    }
+    .vo-wave i {
+      display: block;
+      width: 3px;
+      height: 6px;
+      border-radius: 2px;
+      background: var(--orange);
+      transition: height 0.15s ease;
+    }
+    .vo-caption.playing .vo-wave i {
+      animation: vo-pulse 0.85s ease-in-out infinite alternate;
+    }
+    .vo-caption.playing .vo-wave i:nth-child(2) { animation-delay: 0.2s; }
+    .vo-caption.playing .vo-wave i:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes vo-pulse {
+      from { height: 5px; }
+      to { height: 16px; }
+    }
+
+    /* Overlay Play Button */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      border: 0;
+      background: radial-gradient(circle at center, rgba(41, 47, 40, 0.12), rgba(41, 47, 40, 0.34));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 8;
+      padding: 0;
+    }
+    .overlay .play-pill {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--dark);
+      color: #f8f7f3;
+      padding: clamp(12px, 1.5vw, 18px) clamp(22px, 2.6vw, 34px);
+      border-radius: 999px;
+      border: 1px solid rgba(217, 172, 138, 0.45);
+      font-size: clamp(14px, 1.5vw, 19px);
+      font-weight: 500;
+      box-shadow: 0 18px 40px -12px rgba(20, 22, 18, 0.55);
+      transition: transform 0.2s, background 0.2s;
+    }
+    .overlay:hover .play-pill {
+      transform: scale(1.04);
+      background: #1f241e;
+    }
+    .overlay svg {
+      width: 20px;
+      height: 20px;
+      fill: var(--orange);
+    }
+
+    /* Exact 56px Control Bar matching styles.css .film-frame */
+    .controls {
+      height: 56px;
+      background: var(--dark);
+      color: #f2f0e8;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .controls button {
+      background: none;
+      border: 0;
+      color: #f2f0e8;
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex: none;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .controls button:hover { background: rgba(248, 247, 243, 0.12); }
+    .controls button.on { color: var(--champagne); }
+    .controls svg { width: 18px; height: 18px; fill: currentColor; }
+    .scrub-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+    .controls input[type="range"] {
+      width: 100%;
+      min-width: 0;
+      accent-color: var(--orange);
+      cursor: pointer;
+    }
+    .controls .time {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: #c5cabd;
+      flex: none;
+    }
+    .controls .lang-btn {
+      width: auto;
+      padding: 0 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      height: 28px;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+    }
+
+    .player:fullscreen {
+      border-radius: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .player:fullscreen .viewport {
+      aspect-ratio: auto;
+      height: calc(100% - 56px);
+    }
+    .note {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    html.embed, html.embed body {
+      margin: 0;
+      padding: 0;
+      background: var(--dark);
+      overflow: hidden;
+    }
+    html.embed .wrap { max-width: none; padding: 0; gap: 0; }
+    html.embed .head, html.embed .note { display: none; }
+    html.embed .player { border-radius: 0; box-shadow: none; }
+
+    @media (max-width: 520px) {
+      .controls { gap: 4px; padding: 0 8px; }
+      .controls button { width: 28px; height: 28px; }
+      .controls #restart { display: none; }
+      .controls .time { font-size: 11px; }
+      .controls .lang-btn { height: 24px; padding: 0 7px; font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="head">
+      <div class="head-title">
+        <span class="badge-3d">3D WEBGL · 60S</span>
+        <h1 id="page-heading">睿鑫食品 · 品牌影片</h1>
+      </div>
+      <nav class="head-links">
+        <a href="../">← 返回睿鑫食品官网</a>
+      </nav>
+    </header>
+
+    <div class="player" id="player">
+      <div class="viewport" id="viewport">
+        <canvas id="gl-canvas"></canvas>
+
+        <div class="stage" id="stage">
+          <div class="progress-top" id="progress-top"></div>
+
+          <div class="hud-top">
+            <div class="hud-brand">
+              <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                <path d="M20 33V17M20 24C8 24 5 16 6 8c9 0 14 6 14 16ZM20 18C20 8 27 4 35 5c0 8-5 13-15 13Z" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span id="hud-brand-text">睿鑫食品 · RUIXIN FOOD</span>
+            </div>
+            <div class="hud-chapter" id="hud-chapter">01 / 07 · 序</div>
+          </div>
+
+          <div id="hud-content"></div>
+          <div id="map-labels"></div>
+          <div class="vo-caption" id="vo-caption" hidden>
+            <span class="vo-wave" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span id="vo-caption-text"></span>
+          </div>
+        </div>
+
+        <button class="overlay" id="overlay" type="button" aria-label="播放 3D 品牌影片">
+          <span class="play-pill">
+            <svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" /></svg>
+            <span id="overlay-text">播放 3D 品牌影片 · 中英配音 60s</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="controls">
+        <button id="play" type="button" aria-label="播放">
+          <svg viewBox="0 0 24 24" id="play-icon"><path d="M7 4.5v15l13-7.5z" /></svg>
+        </button>
+        <button id="restart" type="button" aria-label="重新播放">
+          <svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z" /></svg>
+        </button>
+        <div class="scrub-wrap">
+          <input type="range" id="scrub" min="0" max="60" step="0.01" value="0" aria-label="播放进度" />
+        </div>
+        <span class="time" id="time">00:00 / 01:00</span>
+        <button id="lang-btn" class="lang-btn" type="button" aria-label="Switch language">EN</button>
+        <button id="sound" type="button" aria-label="背景音乐" class="on">
+          <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z" /></svg>
+        </button>
+        <button id="fs" type="button" aria-label="全屏">
+          <svg viewBox="0 0 24 24"><path d="M5 5h5V3H3v7h2V5zm9-2v2h5v5h2V3h-7zm5 16h-5v2h7v-7h-2v5zM5 14H3v7h7v-2H5v-5z" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <p class="note" id="note-text">提示：鼠标移入画面可体验 3D 视差交互；空格键控制播放/暂停，拖动进度条可实时预览全部 7 幕 3D 场景。</p>
+  </div>
+
+  <script>
+    if (window.self !== window.top || /[?&]embed=1/.test(location.search)) {
+      document.documentElement.classList.add('embed');
+    }
+  </script>
+  <script src="film.bundle.js?v=20261212"></script>
+</body>
+</html>

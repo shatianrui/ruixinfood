@@ -10,9 +10,9 @@
     <meta name="theme-color" content="#f7f5f0" />
     <title>睿鑫食品｜食品配料与供应服务</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css" />
-    <script defer src="products.js"></script>
-    <script defer src="app.js"></script>
+    <link rel="stylesheet" href="styles.css?v=20261212" />
+    <script defer src="products.js?v=20261212"></script>
+    <script defer src="app.js?v=20261212"></script>
   </head>
   <body>
     <a class="skip-link" href="#main"
@@ -38,7 +38,9 @@
         >
         <nav id="navigation" class="nav" aria-label="主导航 / Main navigation">
           <a href="#home" class="active"><span class="zh">首页</span><span class="en">Home</span></a>
-          <a href="#products"
+          <a href="#film"
+            ><span class="zh">品牌影片</span><span class="en">Film</span></a
+          ><a href="#products"
             ><span class="zh">产品中心</span><span class="en">Products</span></a
           ><a href="#applications"
             ><span class="zh">应用领域</span
@@ -155,6 +157,36 @@
           ><span class="en">Ongoing supply support</span>
         </p>
       </div>
+      <section class="film-section section wrap" id="film" aria-labelledby="film-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">BRAND FILM · 3D · 60s</p>
+            <h2 id="film-title">
+              <span class="zh">一分钟，认识睿鑫。</span
+              ><span class="en">Meet Ruixin<br />in one minute.</span>
+            </h2>
+          </div>
+          <div class="section-intro">
+            <p>
+              <span class="zh">从一份配料出发，<br />走进产品、应用与全国供货网络。</span
+              ><span class="en">From a single ingredient<br />to products, applications and nationwide supply.</span>
+            </p>
+            <a class="text-link film-open" href="film/?v=20261212" target="_blank" rel="noopener"
+              ><span class="zh">全屏观看</span><span class="en">Watch full screen</span
+              ><span aria-hidden="true">↗</span></a
+            >
+          </div>
+        </div>
+        <div class="film-frame">
+          <iframe
+            src="film/?embed=1&amp;v=20261212"
+            title="睿鑫食品品牌影片 / Ruixin Food brand film"
+            loading="lazy"
+            allow="fullscreen; autoplay"
+            allowfullscreen
+          ></iframe>
+        </div>
+      </section>
       <section
         class="products-section section wrap"
         id="products"

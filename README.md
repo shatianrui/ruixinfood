@@ -12,6 +12,14 @@
 
 页面摄影与配料示意图使用 Trae 图片生成服务 URL，需要网络访问。图片仅作视觉示意，不代表实际供货外观。询价继续使用现有 FormSubmit 接口；自动化检查使用模拟响应验证成功与失败界面，不发送真实业务邮件。
 
+## 3D 品牌宣传片
+
+2026-12-12 上线新版 60 秒 3D WebGL 品牌宣传片（`dist/film/`），基于 `Three.js` 构建 7 幕一镜到底立体场景，并与整站暖白、洞石米、陶土橙、深橄榄色系保持一致：
+
+- 源码位于 `src/film/`（场景模块 `src/film/scenes/`、WebAudio 混音与旁白控制 `src/film/audio.js`、同步字幕清单 `src/film/voManifest.json`）。
+- 支持中文（`zh-CN-XiaoxiaoNeural`）与英文（`en-US-AvaMultilingualNeural`）双语配音、BGM 自动闪避（Ducking）、底部同步字幕条及官网 `EN / 中文` 按钮实时联动（产物位于 `dist/film/audio/vo-zh.mp3` 与 `dist/film/audio/vo-en.mp3`）。
+- 构建与更新命令：`npm run build:film` 重新打包 `dist/film/film.bundle.js` 与 `dist/film/index.html`；`npm run build:vo` 重新合成中英文配音音轨。
+
 ## 本地运行
 
 需要 Node.js，无需安装依赖。运行 `npm start`，打开 http://127.0.0.1:4173 。使用 `npm run check` 检查 JavaScript 语法。

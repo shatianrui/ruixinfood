@@ -129,6 +129,12 @@
     renderOptions();
     fillDialog();
     scheduleNavigationUpdate();
+    const filmFrame = document.querySelector("#film iframe");
+    if (filmFrame && filmFrame.contentWindow) {
+      try {
+        filmFrame.contentWindow.postMessage({ type: "ruixin-lang", lang: language }, "*");
+      } catch (_) {}
+    }
     if (submitting)
       showStatus(
         t(["正在提交询价，请稍候…", "Sending your inquiry…"]),
@@ -361,5 +367,13 @@
     $("map-content").append(frame);
   });
   $("year").textContent = new Date().getFullYear();
+  const filmFrame = document.querySelector("#film iframe");
+  if (filmFrame) {
+    filmFrame.addEventListener("load", () => {
+      try {
+        filmFrame.contentWindow.postMessage({ type: "ruixin-lang", lang: language }, "*");
+      } catch (_) {}
+    });
+  }
   setLanguage(language);
 })();

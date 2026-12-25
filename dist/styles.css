@@ -489,3 +489,14 @@ html[lang="en"] .application-caption h3 { font-size: 23px; }
   .section, .contact-section { padding-block: 25px; }
   .product-card { break-inside: avoid; }
 }
+
+/* 品牌影片 */
+.film-section { padding-bottom: 40px; }
+.film-section .section-intro { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.film-open { display: inline-flex; gap: 8px; color: var(--orange); font-weight: 500; }
+.film-frame { container-type: inline-size; border-radius: 6px; overflow: hidden; background: var(--dark); box-shadow: 0 24px 60px -36px rgba(41, 45, 38, .55); }
+.film-frame iframe { display: block; width: 100%; height: calc(56.25cqw + 56px); border: 0; }
+@supports not (height: 1cqw) { .film-frame iframe { aspect-ratio: 16 / 9; height: auto; } }
+@media (max-width: 760px) {
+  .film-section .section-heading { flex-direction: column; align-items: flex-start; gap: 18px; }
+}
